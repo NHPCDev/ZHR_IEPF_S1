@@ -5,10 +5,11 @@ sap.ui.define([
     "sap/ui/export/Spreadsheet",
     "com/nhpc/zhriepfs1/utils/messenger",
     "com/nhpc/zhriepfs1/utils/formatter",
-    "sap/ui/core/BusyIndicator"
-], (Controller, Filter, FilterOperator, Spreadsheet, messenger, Formatter, BusyIndicator) => {
+    "sap/ui/core/BusyIndicator",
+    "sap/ui/export/library"
+], (Controller, Filter, FilterOperator, Spreadsheet, messenger, Formatter, BusyIndicator,exportLibrary) => {
     "use strict";
-
+    var EdmType = exportLibrary.EdmType;
     return Controller.extend("com.nhpc.zhriepfs1.controller.Dashboard", {
         formatter: Formatter,
         onInit() {
@@ -106,7 +107,9 @@ sap.ui.define([
                         oViewModel.setProperty("/requestDetails/PersonnelSubAreaText", oResp.Empsubareatext);
                         oViewModel.setProperty("/requestDetails/Department", oResp.Empdept);
                         oViewModel.setProperty("/requestDetails/PositionText", oResp.Empposition);
-                        oViewModel.setProperty("/submitType", oResp.Status)
+                        oViewModel.setProperty("/submitType", oResp.Status);
+                        oViewModel.setProperty("/iepfType", oResp.Iepftype);
+                        oViewModel.setProperty("/finYear", oResp.Finyr);
                         this.byId("objPageHeader").setText(this.getResourceBundle().getText("createdIEPFRequest", [sTransactionId]));
                         this.byId("objPageHeader1").setText(this.getResourceBundle().getText("createdIEPFRequest", [sTransactionId]));
                         var oRespData = $.extend(true, {}, oResp);
@@ -140,8 +143,8 @@ sap.ui.define([
             let columnMapping = {};
             if (sheetName === "IEPFSharesList") {
                 columnMapping = {
-                    "DP-ID": "Invdpid",
-                    "Client ID": "Invclientid",
+                    "DP-ID": "Dpid",
+                    "Client ID": "Clientid",
                     "Folio Number": "Invfolionumber",
                     "Investor First Name": "Invfname",
                     "Investor Middle Name": "Invsmname",
@@ -160,8 +163,8 @@ sap.ui.define([
                 };
             } else if (sheetName === "IEPFDividendList") {
                 columnMapping = {
-                    "DP-ID": "Invdpid",
-                    "Client ID": "Invclientid",
+                    "DP-ID": "Dpid",
+                    "Client ID": "Clientid",
                     "Folio Number": "Invfolionumber",
                     "Investor First Name": "Invfname",
                     "Investor Middle Name": "Invsmname",
@@ -179,36 +182,82 @@ sap.ui.define([
                     "Date of Event": "Invdateofevent"
                 };
             }
-            const requiredColumns = [
-                // "DP-ID Client-ID Account Number",
-                // "Folio Number"
-            ];
-            const invalidRows = [];
-            data.forEach(function (row, index) {
-                const missingFields = requiredColumns.filter(function (column) {
-                    return row[column] == null ||
-                        String(row[column]).trim() === "";
+            const requiredFieldMessages = {
+                "Investor First Name": "Investor First Name is missing",
+                "Investor Middle Name": "Investor Middle Name is missing",
+                "Investor Last Name": "Investor Last Name is missing"
+            };
+
+            if (sheetName === "IEPFSharesList") {
+                Object.assign(requiredFieldMessages, {
+                    "Number of Shares": "Number of Shares is missing",
+                    "Nominal Value of Shares": "Nominal Value of Shares is missing"
                 });
+            } else if (sheetName === "IEPFDividendList") {
+                Object.assign(requiredFieldMessages, {
+                    "Investment Type": "Investment Type is missing",
+                    "Amount Transferred": "Amount Transferred is missing"
+                });
+            }
+
+            const invalidRows = [];
+
+            data.forEach(function (row, index) {
+                const dpId = row["DP-ID"] == null ? "" : String(row["DP-ID"]).trim();
+                const clientId = row["Client ID"] == null ? "" : String(row["Client ID"]).trim();
+                const folioNumber = row["Folio Number"] == null ? "" : String(row["Folio Number"]).trim();
+
+                let missingFields = [];
+                missingFields = Object.keys(requiredFieldMessages)
+                    .filter(function (column) {
+                        return row[column] == null || String(row[column]).trim() === "";
+                    })
+                    .map(function (column) {
+                        return requiredFieldMessages[column];
+                    });
+                if (dpId && !clientId) {
+                    missingFields.push(oResourceBundle.getText("clientIDMissing"));
+                } else if (!dpId && !folioNumber) {
+                    missingFields.push(oResourceBundle.getText("folioNumberMissing"));
+                }
+                if (dpId && dpId.length !== 9) {
+                    missingFields.push(oResourceBundle.getText("dpIdLengthMismatch"));
+                }
+                if (clientId && clientId.length !== 8) {
+                    missingFields.push(oResourceBundle.getText("clientIdLengthMismatch"));
+                }
+                if (folioNumber && folioNumber.length !== 11) {
+                    missingFields.push(oResourceBundle.getText("folioNumberLengthMismatch"));
+                }
                 if (missingFields.length > 0) {
                     invalidRows.push(
-                        `${oResourceBundle.getText("row")}${index + 2}: ${missingFields.join(", ")}`
+                        `${oResourceBundle.getText("row")}${index + 1}: ${missingFields.join(", ")}`
                     );
                 }
             });
             if (invalidRows.length > 0) {
                 messenger.error(
                     oResourceBundle.getText("missingRequiredFieldsMsg") +
+                    "\n" +
                     invalidRows.join("\n")
                 );
                 return;
             }
-            const mappedData = data.map(function (row) {
+
+            const dateFields = [
+                "Actual Date of Transfer to IEPF",
+                "Date of Event"
+            ];
+            const mappedData = data.map((row) => {
                 const newRow = {};
-                Object.keys(columnMapping).forEach(function (excelColumn) {
+                Object.keys(columnMapping).forEach((excelColumn) => {
                     const backendField = columnMapping[excelColumn];
                     const value = row[excelColumn];
-                    newRow[backendField] =
-                        value == null ? "" : String(value);
+                    if (dateFields.includes(excelColumn)) {
+                        newRow[backendField] = this._formatExcelDate(value);
+                    } else {
+                        newRow[backendField] = value == null ? "" : String(value).trim();
+                    }
                 });
                 return newRow;
             });
@@ -224,19 +273,55 @@ sap.ui.define([
             } else if (selectedType === "D") {
                 const oModel = this.getView().getModel("dividendModel");
                 oModel.setProperty("/data", mappedData);
-
                 const oTable = this.byId("idDividendTable");
                 const oRowMode = oTable.getRowMode();
-
                 if (mappedData.length > 0) {
                     oRowMode.setRowCount(Math.min(mappedData.length, 5));
                 }
             }
-            messenger.success(
-                mappedData.length + " " +
-                oResourceBundle.getText("recordsUploadedSuccessfullyMsg")
-            );
+            messenger.success(mappedData.length + " " + oResourceBundle.getText("recordsUploadedSuccessfullyMsg"));
             oViewModel.refresh(true);
+        },
+
+        _formatExcelDate: function (value) {
+            if (!value) {
+                return "";
+            }
+
+            const match = String(value).trim().match(
+                /^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/
+            );
+
+            if (!match) {
+                return "";
+            }
+
+            const dd = Number(match[1]);
+            const mmm = match[2].toUpperCase();
+            const yyyy = Number(match[3]);
+
+            const monthNames = [
+                "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+                "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"
+            ];
+
+            const mm = monthNames.indexOf(mmm) + 1;
+
+            if (mm === 0) {
+                return "";
+            }
+
+            const date = new Date(yyyy, mm - 1, dd);
+
+            if (
+                date.getFullYear() !== yyyy ||
+                date.getMonth() !== mm - 1 ||
+                date.getDate() !== dd
+            ) {
+                return "";
+            }
+
+            return `${yyyy}${String(mm).padStart(2, "0")}${String(dd).padStart(2, "0")}`;
         },
 
         onDownload: function () {
@@ -247,7 +332,8 @@ sap.ui.define([
             if (sSelectedType === "S") {
                 aData = this.getView().getModel("sharesModel").getProperty("/data");
                 aColumns = [
-                    { label: oResourceBundle.getText("dpIdClientIdAccountNumber"), property: "Invdpidclientidaccntnum" },
+                    { label: oResourceBundle.getText("dpId"), property: "Dpid" },
+                    { label: oResourceBundle.getText("clientID"), property: "Clientid" },
                     { label: oResourceBundle.getText("folioNumber"), property: "Invfolionumber" },
                     { label: oResourceBundle.getText("investorFirstName"), property: "Invfname" },
                     { label: oResourceBundle.getText("investorMiddleName"), property: "Invsmname" },
@@ -262,12 +348,15 @@ sap.ui.define([
                     { label: oResourceBundle.getText("pinCode"), property: "Invpincode" },
                     { label: oResourceBundle.getText("numberOfShares"), property: "Invnoofshares" },
                     { label: oResourceBundle.getText("nominalValueOfShares"), property: "Invnominalvalueofshare" },
-                    { label: oResourceBundle.getText("actualDateOfTransferToIEPF"), property: "Invdateofsharetransfer2iepf" }
+                    { label: oResourceBundle.getText("actualDateOfTransferToIEPF"), property: "Invdateofsharetransfer2iepf",type: EdmType.Date,
+                inputFormat: "yyyymmdd",
+                format: "dd.mm.yyyy" }
                 ];
             } else {
                 aData = this.getView().getModel("dividendModel").getProperty("/data");
                 aColumns = [
-                    { label: oResourceBundle.getText("dpIdClientIdAccountNumber"), property: "Invdpidclientidaccntnum" },
+                    { label: oResourceBundle.getText("dpId"), property: "Dpid" },
+                    { label: oResourceBundle.getText("clientID"), property: "Clientid" },
                     { label: oResourceBundle.getText("folioNumber"), property: "Invfolionumber" },
                     { label: oResourceBundle.getText("investorFirstName"), property: "Invfname" },
                     { label: oResourceBundle.getText("investorMiddleName"), property: "Invsmname" },
@@ -282,7 +371,9 @@ sap.ui.define([
                     { label: oResourceBundle.getText("pinCode"), property: "Invpincode" },
                     { label: oResourceBundle.getText("investmentType"), property: "Investmenttype" },
                     { label: oResourceBundle.getText("amountTransferred"), property: "Invamounttransfered" },
-                    { label: oResourceBundle.getText("dateOfEvent"), property: "Invdateofevent" }
+                    { label: oResourceBundle.getText("dateOfEvent"), property: "Invdateofevent" , type: EdmType.Date,
+                inputFormat: "yyyymmdd",
+                format: "dd.mm.yyyy"}
                 ];
             }
             if (!aData || !aData.length) {
@@ -335,7 +426,7 @@ sap.ui.define([
             }
         },
 
-        createRequestPayload: function () {
+        createRequestPayload: function (sStatus) {
             var oViewModel = this.getView().getModel("viewModel"),
                 oRequestDetails = oViewModel.getProperty("/requestDetails"),
                 oShareModel = this.getView().getModel("sharesModel"),
@@ -345,7 +436,9 @@ sap.ui.define([
             var oPayload = {
                 Uploadtype: oViewModel.getProperty("/selectedType"),
                 // Status: this.sActionFlag === "Interim" ? "01" : "02",
-                Status: oViewModel.getProperty("/submitType") === "01" ? "01" : "02",
+                // Status: oViewModel.getProperty("/submitType") === "01" ? "01" : "02",
+                Status: sStatus,
+                Iepftype: oViewModel.getProperty("/iepfType"),
                 Empid: oRequestDetails.EmployeeId,
                 Empname: oRequestDetails.EmployeeName,
                 Compcode: oRequestDetails.CompanyCode,
@@ -364,6 +457,7 @@ sap.ui.define([
             let isSharesType = oViewModel.getProperty("/selectedType") === "S";
             if (isDividendType) {
                 oPayload.Finyr = oViewModel.getProperty("/finYear");
+                oPayload.Dividendtype = oViewModel.getProperty("/submitType") === "01" ? "01" : "02"
             }
             if (isSharesType) {
                 oPayload.Finyr = oViewModel.getProperty("/finYear");
@@ -389,7 +483,7 @@ sap.ui.define([
                 messenger.confirm(sTitle, sText, "Confirm", null, function () {
                     BusyIndicator.show(0);
                     this.sActionFlag = "Submitted";
-                    let oPayload = this.createRequestPayload();
+                    let oPayload = this.createRequestPayload("01");
                     oModel.create("/ZHCM_CDS_IEPF_HEADER", oPayload, {
                         success: function (oResp) {
                             if (oResp.TransId) {
@@ -569,10 +663,33 @@ sap.ui.define([
             );
         },
 
-        onDelete: function(){
-            let oViewModel = this.getView().getModel("viewModel");
-            let oResourceBundle = this.getResourceBundle();
-            //OData call need to be added
+        onDelete: function () {
+            var oResourceBundle = this.getResourceBundle(),
+                sTitle = oResourceBundle.getText("CONFIRM_TITLE"),
+                sText = oResourceBundle.getText("CONFIRM_TEXT_DELETE_REQUEST"),
+                bProceed = true;
+            var oModel = this.getView().getModel();
+            if (bProceed) {
+                messenger.confirm(sTitle, sText, "Confirm", null, function () {
+                    BusyIndicator.show(0);
+                    let oPayload = this.createRequestPayload("02");
+                    oModel.create("/ZHCM_CDS_IEPF_HEADER", oPayload, {
+                        success: function (oResp) {
+                            if (oResp.TransId) {
+                                this.TRANS_ID = oResp.TransId;
+                                BusyIndicator.hide();
+                                messenger.success(oResourceBundle.getText("iepfRequestDeleteSuccessMsg", oResp.TransId), () => {
+                                    this.getOwnerComponent().getRouter().navTo("RouteDashboard", {}, {}, true);
+                                });
+                            }
+                        }.bind(this),
+                        error: function (oError) {
+                            BusyIndicator.hide();
+                            messenger.error(JSON.parse(oError.responseText).error.message.value);
+                        }.bind(this)
+                    });
+                }.bind(this));
+            }
         }
 
     });

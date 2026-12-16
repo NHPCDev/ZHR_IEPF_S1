@@ -12,16 +12,33 @@ sap.ui.define(["sap/ui/core/IconPool",
         },
         formatStatusState: function (status) {
             if (status) {
-                if (status === "02" || status === "Final Submit") {
+                if (status === "01") {
                     return "Success";
                 } else if (status === "New") {
                     return "Information";
-                } else if(status === "01" || status === "Interim Submit") {
-                    return "Warning";
+                } else if (status === "02") {
+                    return "Error";
                 } else {
                     return "Warning"
                 }
             }
+        },
+        formatAmountToINR: function (sValue) {
+            if (sValue === null || sValue === undefined || sValue === "") {
+                return "";
+            }
+
+            var oLocale = new sap.ui.core.Locale("en-IN");
+            var oNumberFormat = NumberFormat.getFloatInstance({
+                minFractionDigits: 2,
+                maxFractionDigits: 2,
+                groupingEnabled: true
+            }, oLocale);
+
+            return oNumberFormat.format(parseFloat(sValue)) + " INR";
+        },
+        formatRemovingZeros: function (sValue) {
+            return sValue ? sValue.replace(/^0+/, "") || "0" : "";
         },
         formatDate: function (sDate) {
             if (sDate) {
@@ -35,6 +52,30 @@ sap.ui.define(["sap/ui/core/IconPool",
                 }
             }
             return "";
+        },
+        formatDateNew: function (sDate) {
+            if (!sDate || String(sDate).length !== 8) {
+                return "";
+            }
+            const sYear = String(sDate).substring(0, 4);
+            const sMonth = Number(String(sDate).substring(4, 6));
+            const sDay = String(sDate).substring(6, 8);
+            const monthNames = [
+                "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+                "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"
+            ];
+            if (sMonth < 1 || sMonth > 12) {
+                return "";
+            }
+            const oDate = new Date(Number(sYear), sMonth - 1, Number(sDay));
+            if (
+                oDate.getFullYear() !== Number(sYear) ||
+                oDate.getMonth() !== sMonth - 1 ||
+                oDate.getDate() !== Number(sDay)
+            ) {
+                return "";
+            }
+            return `${sDay}-${monthNames[sMonth - 1]}-${sYear}`;
         },
         formatTime: function (sTime) {
             if (sTime) {

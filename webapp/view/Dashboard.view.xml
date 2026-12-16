@@ -29,11 +29,134 @@
                                 label="{i18n>transactionId}"
                                 groupName="Group1"
                                 visibleInFilterBar="true"
+                                visible="{= ${viewModel>/SegmentButton} === 'D'}"
                             >
                                 <fb:control>
                                     <Input
                                         id="transID"
                                         value="{viewModel>/filterData/TRANS_ID}"
+                                        visible="{= ${viewModel>/SegmentButton} === 'D'}"
+                                    />
+                                </fb:control>
+                            </fb:FilterGroupItem>
+                        </fb:filterGroupItems>
+                        <fb:filterGroupItems>
+                            <fb:FilterGroupItem
+                                id="_IDGenFilterGroupItem4"
+                                name="Type"
+                                label="{i18n>type}"
+                                groupName="Group1"
+                                visibleInFilterBar="true"
+                            >
+                                <fb:control>
+                                    <ComboBox
+                                        id="idComboType"
+                                        selectedKey="{viewModel>/filterData/Uploadtype}"
+                                        change="onTypeDashboardChange"
+                                        items="{path: '/F4_UploadTypeSet'}"
+                                        required="{= ${viewModel>/SegmentButton} === 'F'}"
+                                    >
+                                        <core:ListItem
+                                            key="{UPLOAD_TYPE}"
+                                            text="{UPLOAD_TYPE_TEXT}"
+                                        />
+                                    </ComboBox>
+                                </fb:control>
+                            </fb:FilterGroupItem>
+                        </fb:filterGroupItems>
+                        <fb:filterGroupItems>
+                            <fb:FilterGroupItem
+                                id="_IDGenFilterGroupItem10"
+                                name="IEPFType"
+                                label="{i18n>iepfType}"
+                                groupName="Group1"
+                                visibleInFilterBar="true"
+                                visible="{= ${viewModel>/SegmentButton} === 'D'}"
+                            >
+                                <fb:control>
+                                    <ComboBox
+                                        id="idComboIEPFType"
+                                        selectedKey="{viewModel>/filterData/Iepftype}"
+                                        change="onComboboxChange"
+                                        items="{path: '/ZHCM_CDS_IEPF_FORMTYPE_F4H'}"
+                                        visible="{= ${viewModel>/SegmentButton} === 'D'}"
+                                    >
+                                        <core:ListItem
+                                            key="{IepfForm}"
+                                            text="{IepfForm}"
+                                        />
+                                    </ComboBox>
+                                </fb:control>
+                            </fb:FilterGroupItem>
+                        </fb:filterGroupItems>
+                        <fb:filterGroupItems>
+                            <fb:FilterGroupItem
+                                id="_IDGenFilterGroupItem5"
+                                name="InvestorsName"
+                                label="{i18n>investorsName}"
+                                groupName="Group1"
+                                visibleInFilterBar="true"
+                                visible="{= ${viewModel>/SegmentButton} === 'F'}"
+                            >
+                                <fb:control>
+                                    <Input
+                                        id="InvestorsName"
+                                        value="{viewModel>/filterData/InvfullName}"
+                                        visible="{= ${viewModel>/SegmentButton} === 'F'}"
+                                    />
+                                </fb:control>
+                            </fb:FilterGroupItem>
+                        </fb:filterGroupItems>
+                        <fb:filterGroupItems>
+                            <fb:FilterGroupItem
+                                id="_IDGenFilterGroupItem6"
+                                name="DPID"
+                                label="{i18n>dpId}"
+                                groupName="Group1"
+                                visibleInFilterBar="true"
+                                visible="{= ${viewModel>/SegmentButton} === 'F'}"
+                            >
+                                <fb:control>
+                                    <Input
+                                        id="DpID"
+                                        value="{viewModel>/filterData/Dpid}"
+                                        visible="{= ${viewModel>/SegmentButton} === 'F'}"
+                                    />
+                                </fb:control>
+                            </fb:FilterGroupItem>
+                        </fb:filterGroupItems>
+                        <fb:filterGroupItems>
+                            <fb:FilterGroupItem
+                                id="_IDGenFilterGroupItem7"
+                                name="ClientID"
+                                label="{i18n>clientID}"
+                                groupName="Group1"
+                                visibleInFilterBar="true"
+                                visible="{= ${viewModel>/SegmentButton} === 'F'}"
+                            >
+                                <fb:control>
+                                    <Input
+                                        id="ClientID"
+                                        value="{viewModel>/filterData/Clientid}"
+                                        visible="{= ${viewModel>/SegmentButton} === 'F'}"
+                                    />
+                                </fb:control>
+                            </fb:FilterGroupItem>
+                        </fb:filterGroupItems>
+                        <fb:filterGroupItems>
+                            <fb:FilterGroupItem
+                                id="_IDGenFilterGroupItem8"
+                                name="FolioNumber"
+                                label="{i18n>folioNumber}"
+                                groupName="Group1"
+                                visibleInFilterBar="true"
+                                visible="{= ${viewModel>/SegmentButton} === 'F'}"
+                            >
+                                <fb:control>
+                                    <Input
+                                        id="FolioNumber"
+                                        value="{viewModel>/filterData/Invfolionumber}"
+                                        visible="{= ${viewModel>/SegmentButton} === 'F'}"
                                     />
                                 </fb:control>
                             </fb:FilterGroupItem>
@@ -45,6 +168,7 @@
                                 label="{i18n>createdOn}"
                                 groupName="Group1"
                                 visibleInFilterBar="true"
+                                visible="{= ${viewModel>/SegmentButton} === 'D'}"
                             >
                                 <fb:control>
                                     <DatePicker
@@ -52,11 +176,13 @@
                                         value="{viewModel>/filterData/UPLOADED_DATE}"
                                         displayFormat="dd.MM.yyyy"
                                         valueFormat="yyyyMMdd"
+                                        visible="{= ${viewModel>/SegmentButton} === 'D'}"
+                                        change="onDateChange"
                                     />
                                 </fb:control>
                             </fb:FilterGroupItem>
                         </fb:filterGroupItems>
-                        <fb:filterGroupItems>
+                        <!-- <fb:filterGroupItems>
                             <fb:FilterGroupItem
                                 id="_IDGenFilterGroupItem3"
                                 name="Status"
@@ -69,109 +195,25 @@
                                         id="idStatus"
                                         selectedKey="{viewModel>/filterData/STATUS}"
                                         change="onComboBoxChange"
-                                        items="{path: '/F4_StatusSet'}"
+                                        items="{path: '/ZHCM_CDS_IEPF_STATUS_F4H'}"
                                     >
                                         <core:ListItem
-                                            key="{STATUS}"
-                                            text="{STATUS_TEXT}"
+                                            key="{StatusValue}"
+                                            text="{StatusText}"
                                         />
                                     </ComboBox>
                                 </fb:control>
                             </fb:FilterGroupItem>
-                        </fb:filterGroupItems>
+                        </fb:filterGroupItems> -->
                     </fb:FilterBar>
                 </f:content>
             </f:DynamicPageHeader>
         </f:header>
         <f:content>
-            <VBox id="_IDGenVBox1" class="sapUiSmallMargin">
-                <Table
-                    id="idDashboardTable"
-                    items="{/ZHCM_CDS_IEPF_HEADER}"
-                    growing="true"
-                    growingThreshold="20"
-                    width="100%"
-                    mode="None"
-                    autoPopinMode="true"
-                    alternateRowColors="true"
-                    sticky="ColumnHeaders,HeaderToolbar,InfoToolbar"
-                    updateFinished="onDashboardTableUpdateFinish"
-                >
-                    <headerToolbar>
-                        <OverflowToolbar>
-                            <Title
-                                id="dashBoardTitle"
-                                text="{= ${i18n>dashboardTableTitle} + ' (' + (${/HeaderSet} ? ${/HeaderSet}.length : 0) + ')' }"
-                            />
-                            <ToolbarSpacer />
-                            <Button
-                                text="{i18n>createBtnText}"
-                                press="onCreate"
-                                type="Emphasized"
-                                icon="sap-icon://add"
-                            />
-                            <Button
-                                text="{i18n>downloadReportBtnText}"
-                                press="onDownload"
-                                type="Reject"
-                                icon="sap-icon://excel-attachment"
-                            />
-                        </OverflowToolbar>
-                    </headerToolbar>
-                    <columns>
-                        <Column>
-                            <Text text="{i18n>transactionId}" />
-                        </Column>
-
-                        <Column>
-                            <Text text="{i18n>type}" />
-                        </Column>
-
-                        <Column>
-                            <Text text="{i18n>createdBy}" />
-                        </Column>
-
-                        <Column>
-                            <Text text="{i18n>createdOn}" />
-                        </Column>
-
-                        <Column>
-                            <Text text="{i18n>status}" />
-                        </Column>
-                    </columns>
-                    <items>
-                        <ColumnListItem
-                            type="Navigation"
-                            press="onListItemPress"
-                        >
-                            <cells>
-                                <ObjectIdentifier title="{TransId}" />
-                                <Text text="{uploadtypetext}" />
-                                <ObjectIdentifier
-                                    title="{Empname}"
-                                    text="{Empid}"
-                                />
-                                <Text
-                                    text="{
-                                        path: 'Uploadeddate',
-                                        type: 'sap.ui.model.type.Date',
-                                        formatOptions: {
-                                            source: {
-                                                pattern: 'dd.MM.yyyy'
-                                            },
-                                            pattern: 'dd.MM.yyyy'
-                                        }
-                                }"
-                                />
-                                <ObjectStatus
-                                    text="{Statustext}"
-                                    class="sapMObjectStatusMedium statusBoldText"
-                                    state="{path:'Statustext',formatter:'.formatter.formatStatusState'}"
-                                />
-                            </cells>
-                        </ColumnListItem>
-                    </items>
-                </Table>
+            <VBox
+                id="investorTableContainer"
+                class="sapUiSmallMargin"
+            >
             </VBox>
         </f:content>
     </f:DynamicPage>

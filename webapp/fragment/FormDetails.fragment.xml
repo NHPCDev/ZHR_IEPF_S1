@@ -56,8 +56,8 @@
             editable="false"
         >
             <core:ListItem
-                key="{StatusValue}"
-                text="{StatusText}"
+                key="{Dividendtype}"
+                text="{Dividendtypetxt}"
             />
         </ComboBox>
         <Label
@@ -65,19 +65,20 @@
             required="true"
         />
         <ComboBox
+            id="idIepfTypeComboBox1"
             width="100%"
             selectedItem="{viewModel>/iepfType}"
             selectedKey="{viewModel>/iepfType}"
             change="onComboboxChange"
-            items="{path: '/ZHCM_IEPF_CDS_FINYEAR_F4H'}"
+            items="{path: '/ZHCM_CDS_IEPF_FORMTYPE_F4H'}"
             valueState="{viewModel>/valueState/iepfType}"
             valueStateText="{viewModel>/valueStateText/iepfType}"
             visible="{= ${viewModel>/selectedType} === 'D' || ${viewModel>/selectedType} === 'S'}"
             editable="false"
         >
             <core:ListItem
-                key="{finyear}"
-                text="{finyear}"
+                key="{IepfForm}"
+                text="{IepfForm}"
             />
         </ComboBox>
         <Label

@@ -19,6 +19,7 @@ function (JSONModel, Device) {
         createViewModel: function () {
             var oViewModel = new JSONModel({
                 selectedType: "",
+                SegmentButton: "D",
                 filterData: {
                         "UPLOADED_DATE": null,
                         "STATUS": null,

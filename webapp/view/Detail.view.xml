@@ -75,7 +75,7 @@
                                         id="_IDGenButton11"
                                         text="{i18n>deleteBtnText}"
                                         icon="sap-icon://delete"
-                                        visible="{= ${viewModel>/requestDetails/Status} === '01' || ${viewModel>/requestDetails/Status} === '02' }"
+                                        visible="{= ${viewModel>/requestDetails/Status} === '01' }"
                                         press="onDelete"
                                         type="Reject"
                                     />

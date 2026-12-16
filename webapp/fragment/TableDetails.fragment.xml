@@ -13,7 +13,7 @@
         width="auto"
         visible="{= ${viewModel>/selectedType} === 'S'}"
         alternateRowColors="true"
-        fixedColumnCount="2"
+        fixedColumnCount="3"
     >
         <table:extension>
             <OverflowToolbar>
@@ -70,7 +70,7 @@
                 />
                 <table:template>
                     <Text
-                        text="{sharesModel>Invdpid}"
+                        text="{sharesModel>Dpid}"
                     />
                 </table:template>
             </table:Column>
@@ -80,7 +80,7 @@
                 />
                 <table:template>
                     <Text
-                        text="{sharesModel>Invclientid}"
+                        text="{sharesModel>Clientid}"
                     />
                 </table:template>
             </table:Column>
@@ -210,7 +210,7 @@
                 />
                 <table:template>
                     <Text
-                        text="{sharesModel>Invnoofshares}"
+                        text="{path:'sharesModel>Invnoofshares',formatter:'.formatter.formatRemovingZeros'}"
                     />
                 </table:template>
             </table:Column>
@@ -220,7 +220,7 @@
                 />
                 <table:template>
                     <Text
-                        text="{sharesModel>Invnominalvalueofshare}"
+                        text="{path:'sharesModel>Invnominalvalueofshare',formatter:'.formatter.formatAmountToINR'}"
                     />
                 </table:template>
             </table:Column>
@@ -230,7 +230,7 @@
                 />
                 <table:template>
                     <Text
-                        text="{sharesModel>Invdateofsharetransfer2iepf}"
+                        text="{path:'sharesModel>Invdateofsharetransfer2iepf',formatter:'.formatter.formatDateNew'}"
                     />
                 </table:template>
             </table:Column>
@@ -242,7 +242,7 @@
         selectionMode="None"
         visible="{= ${viewModel>/selectedType} === 'D'}"
         alternateRowColors="true"
-        fixedColumnCount="2"
+        fixedColumnCount="3"
     >
         <table:extension>
             <OverflowToolbar>
@@ -295,7 +295,7 @@
                 />
                 <table:template>
                     <Text
-                        text="{dividendModel>Invdpid}"
+                        text="{dividendModel>Dpid}"
                     />
                 </table:template>
             </table:Column>
@@ -305,7 +305,7 @@
                 />
                 <table:template>
                     <Text
-                        text="{dividendModel>Invclientid}"
+                        text="{dividendModel>Clientid}"
                     />
                 </table:template>
             </table:Column>
@@ -445,7 +445,7 @@
                 />
                 <table:template>
                     <Text
-                        text="{dividendModel>Invamounttransfered}"
+                        text="{path:'dividendModel>Invamounttransfered',formatter:'.formatter.formatAmountToINR'}"
                     />
                 </table:template>
             </table:Column>
@@ -455,7 +455,7 @@
                 />
                 <table:template>
                     <Text
-                        text="{dividendModel>Invdateofevent}"
+                        text="{path:'dividendModel>Invdateofevent',formatter:'.formatter.formatDateNew'}"
                     />
                 </table:template>
             </table:Column>
